@@ -9,3 +9,6 @@
   .hud{padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
   .overlay{padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
 }
+.rescue,.home{display:block;text-decoration:none;font-weight:800;color:#203252;padding:14px;pointer-events:auto}
+.rescue{background:linear-gradient(120deg,#15355b,#166e81);color:white;border-radius:18px;margin:10px 0}
+.overlay .card{margin-block:auto}

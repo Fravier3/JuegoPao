@@ -1,0 +1,26 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rescata a Tokio</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;font: bold 16px Arial,sans-serif;background:#8acfff;color:white}
+canvas{display:block}
+header,footer{position:fixed;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;align-items:center;gap:9px}
+header{top:max(14px,env(safe-area-inset-top));justify-content:space-between}
+footer{bottom:max(24px,env(safe-area-inset-bottom))}
+button,a,span{border:1px solid #ffffff66;border-radius:24px;padding:12px;background:#172444ea;color:white;font:inherit;text-decoration:none;box-shadow:0 5px 0 #13234155}
+button{cursor:pointer}
+footer button{height:68px;width:68px;font-size:28px}
+footer button:last-child,#next{margin-left:auto;width:auto;background:#ffcd49;color:#422a21;padding-inline:24px;font-size:18px}
+button:active{transform:translateY(4px)}
+section{text-align:center;position:fixed;top:18%;left:50%;transform:translateX(-50%);width:min(94%,380px);background:#112544ed;border-radius:28px;padding:20px}
+h2{margin:0 0 12px}
+#tip{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 62px);width:100%;text-align:center;color:#172444;text-shadow:0 1px 3px white;font-size:14px}
+@media(max-height:480px){footer button{height:48px}footer{bottom:10px}#tip{top:58px}}
+</style>
+<header><a href="./" aria-label="Menú">⌂</a><span id="level"></span><button id="pause" aria-label="Pausa">II</button></header>
+<div id="tip">Avanza → · Toca dos veces para un doble salto</div>
+<footer><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button data-key="Space">Saltar ↑</button></footer>
+<section id="finish" hidden><h2></h2><button id="next"></button></section>
+<script src="update.js?v=tokio1"></script><script type="module" src="rescate.js?v=tokio1"></script></html>
