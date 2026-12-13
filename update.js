@@ -1,5 +1,5 @@
 let pending = false
-const version = 'tokio1'
+const version = 'tokio2'
 async function checkVersion(){
   if(document.hidden) return
   try{

@@ -1,7 +1,6 @@
 import {STEP,TYPES,speedForScore,gapForScore,advancePlayer,jumpPlayer,collision} from './physics.js?v=moto-wheels-1';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),phone=$('phone');
 const images={},bounds={"ride": [173, 21, 1268, 978], "jump": [190, 25, 1286, 987], "crash": [17, 228, 1507, 636]};
-const cells=[[111,105,309,370],[550,137,443,338],[1080,249,397,226],[58,664,437,247],[556,674,480,244],[1150,565,289,356]];
 let W=420,H=760,groundY=590,state='loading',score=0,best=0,oldBest=0,speed=245,distance=0,frame=0,nextSpawn=1.8,obstacles=[],clouds=[],stars=[],particles=[],toastTime=0,hitTime=0,lastTime=0,accumulator=0,buffer=0,wheelAngle=0,sound=false,audio;
 try{best=Math.max(0,Number(localStorage.getItem('paolasMotoPreviewBest'))||0);}catch{}
 const player={x:44,y:0,w:166,h:128,vy:0,onGround:true,jumpsUsed:0,hit:false};
@@ -176,7 +175,75 @@ function update(dt){if(state==='playing'){
   }
 
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
-function drawObstacle(o){const b=cells[o.cell];ctx.save();ctx.fillStyle='#15213840';ctx.beginPath();ctx.ellipse(o.x+o.w*.5,groundY+3,o.w*.45,4,0,0,Math.PI*2);ctx.fill();if(images.hazards)ctx.drawImage(images.hazards,...b,o.x,groundY-o.h,o.w,o.h);ctx.restore();}
+function drawObstacle(o){
+  ctx.save()
+  ctx.translate(o.x,groundY-o.h)
+  ctx.scale(o.w/100,o.h/100)
+  const dark='#142239', steel='#51677e', mint='#55fff1', orange='#ff5934'
+  function panel(x,y,w,h,color,r=6){
+    ctx.fillStyle=color
+    ctx.beginPath()
+    ctx.roundRect(x,y,w,h,r)
+    ctx.fill()
+  }
+  function shell(x,y,w,h){
+    const metal=ctx.createLinearGradient(x,y,x+w,y+h)
+    metal.addColorStop(0,'#94b8ce')
+    metal.addColorStop(.36,'#384e6b')
+    metal.addColorStop(.8,'#162238')
+    metal.addColorStop(1,'#557084')
+    panel(x,y,w,h,metal,12)
+    panel(x+5,y+4,w-10,3,'#ffffff85')
+  }
+  panel(1,91,98,12,'#17213955')
+  if(o.cell===0){
+    shell(5,79,90,20)
+    for(let i=0;i<4;i++){
+      const pad=34-i*7
+      panel(pad,6+i*19,100-pad*2,21,i%2?'#fff2da':orange)
+      panel(pad+5,9+i*19,6,13,'#ffffff70')
+    }
+    panel(37,0,26,9,'#ffdc50')
+  }else if(o.cell===1){
+    for(const x of [8,76])panel(x,18,16,82,dark)
+    shell(0,12,100,63)
+    for(const x of [8,36,64]){
+      ctx.fillStyle='#ffca32'
+      ctx.beginPath()
+      for(const [u,v] of [[0,25],[13,25],[27,44],[13,62],[0,62],[14,44]])ctx.lineTo(x+u,v)
+      ctx.fill()
+    }
+    for(const x of [9,77])panel(x,0,14,15,orange)
+  }else if(o.cell===2){
+    for(let i=0;i<2;i++){
+      const x=i?4:13,y=50-i*46
+      shell(x,y,83,48)
+      for(let k=0;k<6;k++)panel(x+6+k*12,y+7,7,32,dark)
+      panel(x,y+17,83,8,mint)
+    }
+  }else if(o.cell===3){
+    shell(2,3,96,96)
+    panel(11,15,78,69,dark)
+    for(const x of [18,68])panel(x,3,13,93,orange)
+    panel(34,35,32,26,steel)
+    panel(39,43,22,8,mint)
+  }else if(o.cell===4){
+    shell(0,28,100,64)
+    panel(8,39,84,29,dark)
+    for(let i=0;i<5;i++)panel(13+i*16,45,10,17,'#ff4a32')
+    for(const x of [12,69])panel(x,7,19,22,'#ffd455')
+    panel(13,79,74,7,'#bcd1ed')
+  }else{
+    shell(24,1,52,28)
+    panel(33,7,34,10,dark)
+    shell(9,19,82,80)
+    panel(16,30,68,53,'#0e344a')
+    for(let i=0;i<3;i++)panel(26,39+i*13,48,8,i===0?steel:mint)
+    panel(25,89,50,5,orange)
+  }
+  ctx.restore()
+}
+
 // Source-space hubs and masks keep the fork, brakes, exhaust and swingarm still.
 // Only the actual rim/spoke annuli rotate, clockwise for travel toward the right.
 const wheelParts={
@@ -203,7 +270,7 @@ $('startBtn').addEventListener('click',reset);$('restartBtn').addEventListener('
 window.addEventListener('keydown',e=>{if(e.repeat)return;if(!$('artScreen').hidden){if(e.code==='Escape'){show('artScreen',false);show('startScreen',true);}return;}if(e.code==='Space'||e.code==='ArrowUp'){if(e.target.closest('button'))return;e.preventDefault();if(state==='start'||state==='gameover')reset();else jump();}if(e.code==='KeyP'||e.code==='Escape'){state==='paused'?resume():pause();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('blur',pause);window.addEventListener('resize',resize);
 $('best').textContent=best;resize();requestAnimationFrame(loop);
-const urls={ride:'assets/ride.webp',jump:'assets/jump.webp',crash:'assets/crash.webp',hazards:'assets/road-hazards.webp'};
+const urls={ride:'assets/ride.webp',jump:'assets/jump.webp',crash:'assets/crash.webp'};
 // All character states were made with built-in ImageGen, preserving the original woman and outfit.
 Promise.all(Object.entries(urls).map(([key,url])=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{images[key]=img;resolve();};img.onerror=()=>reject(new Error(url));img.src=url;}))).then(()=>{state='start';$('heroRide').src=urls.ride;$('poseImage').src=urls.ride;$('startBtn').disabled=false;$('startBtn').textContent='Arrancar la moto';}).catch(()=>{$('startBtn').textContent='Recarga para cargar las imágenes';$('tapHint').textContent='No se pudieron cargar todos los recursos.';});
 $('artBtn').addEventListener('click',()=>{show('startScreen',false);show('artScreen',true);});$('closeArt').addEventListener('click',()=>{show('artScreen',false);show('startScreen',true);});
